@@ -1,0 +1,31 @@
+# Builds an UNSIGNED PhotoDrop.ipa on GitHub's Mac machines, for people without a Mac.
+# AltStore (with AltServer on Windows) then signs it with your own Apple ID when installing.
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project PhotoDrop.xcodeproj -scheme PhotoDrop \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PhotoDrop.app Payload/
+          zip -qr PhotoDrop.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoDrop-ipa
+          path: PhotoDrop.ipa

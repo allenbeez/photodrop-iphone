@@ -1,0 +1,19 @@
+# XcodeGen spec: `xcodegen generate` turns this into PhotoDrop.xcodeproj.
+name: PhotoDrop
+options:
+  bundleIdPrefix: com.example.photodrop   # change "example" to anything unique to you
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  PhotoDrop:
+    type: application
+    platform: iOS
+    sources: [PhotoDrop]
+    info:
+      path: PhotoDrop/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.photodrop.app
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
