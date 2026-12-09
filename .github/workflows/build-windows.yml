@@ -1,0 +1,50 @@
+# Builds PhotoDropReceiver.exe (the Windows PC app) on GitHub's Windows machines.
+# Every push to main also puts the newest .exe on the "Windows receiver" release page.
+name: Build Windows receiver
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "windows/**"
+      - ".github/workflows/build-windows.yml"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install pyinstaller zeroconf
+      - name: Build the .exe
+        working-directory: windows
+        run: pyinstaller --onefile --windowed --name PhotoDropReceiver --collect-submodules zeroconf photodrop_receiver.py
+      - name: Check the .exe answers like the iPhone expects
+        shell: pwsh
+        run: |
+          $p = Start-Process windows\dist\PhotoDropReceiver.exe -ArgumentList "--headless", "$env:RUNNER_TEMP\recv" -PassThru
+          Start-Sleep 8
+          $ping = Invoke-RestMethod http://127.0.0.1:8765/ping
+          if ($ping.ver -ne 1) { throw "bad ping" }
+          Set-Content "$env:RUNNER_TEMP\t.jpg" "hello"
+          $r = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/upload -InFile "$env:RUNNER_TEMP\t.jpg" -Headers @{ "X-Filename" = "IMG_0001.JPG" } -ContentType "image/jpeg"
+          if ($r.saved -ne "IMG_0001.JPG") { throw "bad upload reply" }
+          if (-not (Test-Path "$env:RUNNER_TEMP\recv\IMG_0001.JPG")) { throw "file not saved" }
+          Stop-Process $p
+          Write-Host "OK: ping and upload work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoDropReceiver-exe
+          path: windows/dist/PhotoDropReceiver.exe
+      - name: Publish on the release page (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-receiver
+          name: Windows receiver
+          body: Download PhotoDropReceiver.exe below and double-click it. See windows/README.md for setup.
+          files: windows/dist/PhotoDropReceiver.exe
+          make_latest: true

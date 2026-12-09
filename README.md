@@ -5,7 +5,8 @@ Pick photos and videos on your iPhone and send them to your PC over your home Wi
 **What's here**
 - `PhotoDrop/` – the app's code (Swift / SwiftUI)
 - `PROTOCOL.md` – exactly how the iPhone talks to the PC app
-- `test_receiver.py` – a tiny stand-in PC receiver so you can test before the real PC app is ready
+- `windows/` – the Windows PC app (PhotoDropReceiver.exe); setup steps in `windows/README.md`
+- `test_receiver.py` – a tiny stand-in PC receiver for testing
 - `project.yml` and `.github/workflows/build-ipa.yml` – build helpers (explained below)
 
 **What the app does (v1)**
@@ -57,7 +58,7 @@ GitHub's free Mac machines build the app. **AltStore** then installs it, and Alt
 ---
 
 ## Using it
-1. Start the PC app (or `python test_receiver.py` for testing) on the PC.
+1. Start **PhotoDropReceiver.exe** on the PC (see `windows/README.md`).
 2. iPhone and PC must be on the same WiFi. The first time, the iPhone asks to **allow local network access**: say **Allow** (if you missed it: Settings → PhotoDrop → Local Network).
 3. Tap your PC in the list. It should say "Connected to …".
 4. Tap **Choose photos and send**, pick, tap **Add**.
