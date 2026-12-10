@@ -9,11 +9,12 @@ targets:
     type: application
     platform: iOS
     sources: [PhotoDrop]
-    info:
-      path: PhotoDrop/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.photodrop.app
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
+        # Use our own Info.plist as-is. (XcodeGen's "info:" option would overwrite it and
+        # drop the full-screen and local-network keys, which caused letterboxing + no PC found.)
+        INFOPLIST_FILE: PhotoDrop/Info.plist
         GENERATE_INFOPLIST_FILE: NO
